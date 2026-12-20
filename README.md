@@ -152,5 +152,6 @@ The following columns are added to the input files:
 ## Changes in v0.7.0
 
 - `--ratio_thres` of `filter` accepts decimal values (it was parsed as an integer).
+- The defaults of `--donor_size` and `--acceptor_size` of `allele_count` are `3,6` and `6,1` (they were `2,6` and `8,1`), the same as `associate`, `junc_utils` and `SAVNet`.
 - `associate` processes a mutation file whose name ends with `.vcf` (or `.vcf.gz`) as vcf (it was always processed as annovar format, which gave the same result for usual vcf files).
 - `merge_control` outputs the last boundary in the sorted order when it passes the thresholds (it was always dropped).

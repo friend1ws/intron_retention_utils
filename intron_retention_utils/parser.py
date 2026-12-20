@@ -70,10 +70,10 @@ def create_parser():
     allele_count.add_argument("--genome_id", choices = ["hg19", "hg38", "mm10"], default = "hg19",
                               help = "Genome id used for selecting UCSC-GRC chromosome name corresponding files (default: %(default)s)")
 
-    allele_count.add_argument("--donor_size", metavar = "donor_size", default = "2,6", type = str,
+    allele_count.add_argument("--donor_size", metavar = "donor_size", default = "3,6", type = str,
                               help = "Splicing donor site size (exonic region size, intronic region size) (default: %(default)s)")
 
-    allele_count.add_argument("--acceptor_size", metavar = "acceptor_size", default = "8,1", type = str,
+    allele_count.add_argument("--acceptor_size", metavar = "acceptor_size", default = "6,1", type = str,
                               help = "Splicing acceptor site size (intronic region size, exonic region size) (default: %(default)s)")
 
     allele_count.add_argument("--template_size", metavar = "check_size", default = 10, type = int,
