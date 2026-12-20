@@ -96,7 +96,7 @@ intron_retention_utils allele_count [-h]
 * **Splice_Junction_Positive**: the number of normally spliced reads with the alternative allele
 * **Intron_Retention_Negative**: the number of putative intron retention reads without the alternative allele
 * **Intron_Retention_Positive**: the number of putative intron retention reads with the alternative allele
-* **IR_Posivite_Max_Overhang**: the maximum length by which the putative intron retention reads with the alternative allele extend into the intron
+* **IR_Positive_Max_Overhang**: the maximum length by which the putative intron retention reads with the alternative allele extend into the intron
 
 ### merge_control
 
@@ -155,6 +155,7 @@ With `--sv`, the **SV_Key** column (the breakpoints of the SV aggregated by comm
 - The defaults of `--donor_size` and `--acceptor_size` of `allele_count` are `3,6` and `6,1` (they were `2,6` and `8,1`), the same as `associate`, `junc_utils` and `SAVNet`.
 - `associate` processes a mutation file whose name ends with `.vcf` (or `.vcf.gz`) as vcf (it was always processed as annovar format, which gave the same result for usual vcf files).
 - `merge_control` outputs the last boundary in the sorted order when it passes the thresholds (it was always dropped).
+- The last column of `allele_count` is renamed from `IR_Posivite_Max_Overhang` to `IR_Positive_Max_Overhang`.
 - `allele_count` and `associate` work with `pysam` 0.24, where `pysam.faidx` no longer returns the sequence.
 - `allele_count` uses `parasail` for the Smith-Waterman alignment, so the shared library of [SSW](https://github.com/mengyao/Complete-Striped-Smith-Waterman-Library) (`libssw.so` in `LD_LIBRARY_PATH`) is no longer needed. The alignment scores are the same.
 - All the tests use small hg38 data in `tests/data/hg38` and need no download: subsets of CCLE RNA-seq aligned by STAR, mutations lifted over from hg19, and a reference genome masked except around the mutations (`tests/make_hg38_test_data.py`), and synthetic SVs for `associate --sv` (`tests/make_hg38_sv_test_data.py`).

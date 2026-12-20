@@ -160,7 +160,7 @@ def allele_count_main(args):
     print('\t'.join(["Gene_Symbol", "Chr_Mut", "Start_Mut", "End_Mut", "Ref_Mut", "Alt_Mut", 
                      "Chr_Motif", "Start_Motif", "End_Motif", "Type_Motif", "Strand_Motif",
                      "Splice_Junction_Negative", "Splice_Junction_Positive",
-                     "Intron_Retention_Negative", "Intron_Retention_Positive", "IR_Posivite_Max_Overhang"]), file = hout)
+                     "Intron_Retention_Negative", "Intron_Retention_Positive", "IR_Positive_Max_Overhang"]), file = hout)
     hout.close()
 
 
