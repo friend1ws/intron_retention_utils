@@ -148,3 +148,7 @@ The following columns are added to the input files:
 * **Mutation_Type**: `splicing donor disruption` or `splicing acceptor disruption`
 * **Is_Canonical**: whether the mutation is disrupting cannonical splicing motifs (GT-AG) or not
 * **Intron_Retention_Type**: `direct-impact` or `opposite-side-impact`
+
+## Changes in v0.7.0
+
+- `--ratio_thres` of `filter` accepts decimal values (it was parsed as an integer).

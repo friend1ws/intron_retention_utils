@@ -127,7 +127,7 @@ def create_parser():
     filter.add_argument("--num_thres", type = int, default = 3,
                         help = "Remove intron retentions whose supporting read numbers are below this value (default: %(default)s)")
 
-    filter.add_argument("--ratio_thres", type = int, default = 0.05,
+    filter.add_argument("--ratio_thres", type = float, default = 0.05,
                         help = "Remove intron retentions whose whose ratios (Intron_Retention_Read_Count / Edge_Read_Count) \
                         are below this value (default: %(default)s)")
                                
