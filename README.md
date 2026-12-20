@@ -9,7 +9,7 @@ A software for calculating intron retention events genome-wide from RNA sequenci
 
 ### Python
 
-`pysam>=0.9.0`,[`annot_utils>=0.4.1`](https://github.com/friend1ws/annot_utils) packages.
+`pysam>=0.9.0`, [`annot_utils>=0.4.1`](https://github.com/friend1ws/annot_utils), [`parasail`](https://github.com/jeffdaily/parasail-python) packages.
 
 ### Software
 
@@ -29,12 +29,6 @@ python setup.py build install
 ```
 
 This package is tested on Python 3.9, 3.12 and 3.13.
-
-## Preparation
-
-For **allele_count** command, a [Smith-Waterman shared library](https://github.com/mengyao/Complete-Striped-Smith-Waterman-Library) from Mengyao Zhao is necessary.
-Also, if your BAM file is aligned to reference genome using name convention other than UCSC,
-Create the `libssw.so` and add the path to the LD_LIBRARY_PATH environment variable.
 
 ## Commands
 
@@ -159,4 +153,5 @@ The following columns are added to the input files:
 - `associate` processes a mutation file whose name ends with `.vcf` (or `.vcf.gz`) as vcf (it was always processed as annovar format, which gave the same result for usual vcf files).
 - `merge_control` outputs the last boundary in the sorted order when it passes the thresholds (it was always dropped).
 - `allele_count` and `associate` work with `pysam` 0.24, where `pysam.faidx` no longer returns the sequence.
+- `allele_count` uses `parasail` for the Smith-Waterman alignment, so the shared library of [SSW](https://github.com/mengyao/Complete-Striped-Smith-Waterman-Library) (`libssw.so` in `LD_LIBRARY_PATH`) is no longer needed. The alignment scores are the same.
 - All the tests use small hg38 data in `tests/data/hg38` and need no download: subsets of CCLE RNA-seq aligned by STAR, mutations lifted over from hg19, and a reference genome masked except around the mutations (`tests/make_hg38_test_data.py`), and synthetic SVs for `associate --sv` (`tests/make_hg38_sv_test_data.py`).

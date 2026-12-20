@@ -78,7 +78,7 @@ def simple_count_main(args):
 
 def allele_count_main(args):
 
-    from . import mutation, allele_count, pyssw
+    from . import mutation, allele_count, template_match
 
     from annot_utils.utils import grc_check
 
@@ -134,7 +134,7 @@ def allele_count_main(args):
                                                       args.reference, motif_chr, motif_start, motif_end, args.read_search_margin)
 
             # perform smith-waterman alignment check
-            type2count, ir_pos_supporting_reads = pyssw.main2(args.output_file + ".tmp.read_seq.fa" + str(cnum), args.output_file + ".tmp.template_seq.fa" + str(cnum), 
+            type2count, ir_pos_supporting_reads = template_match.count_reads(args.output_file + ".tmp.read_seq.fa" + str(cnum), args.output_file + ".tmp.template_seq.fa" + str(cnum), 
                                                               4 * args.template_size - args.template_score_margin)
 
             max_overhang_size = allele_count.get_max_overhang_size(ir_pos_supporting_reads, motif_start, motif_end, motif_type, motif_strand, 
