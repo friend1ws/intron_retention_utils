@@ -237,10 +237,9 @@ def merge_control_main(args):
             temp_ratio.append(str(ratio))
             temp_read_count.append(read_count)
 
-        if key != temp_key:
-            if temp_key != "":
-                if len(temp_ratio) >= sample_num_thres:
-                    print(temp_key + '\t' + ';'.join(temp_ratio) + '\t' + ';'.join(temp_read_count), file = hout)
+        if temp_key != "":
+            if len(temp_ratio) >= args.sample_num_thres:
+                print(temp_key + '\t' + ';'.join(temp_ratio) + '\t' + ';'.join(temp_read_count), file = hout)
     hout.close()
 
 
