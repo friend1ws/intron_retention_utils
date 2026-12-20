@@ -158,4 +158,5 @@ The following columns are added to the input files:
 - The defaults of `--donor_size` and `--acceptor_size` of `allele_count` are `3,6` and `6,1` (they were `2,6` and `8,1`), the same as `associate`, `junc_utils` and `SAVNet`.
 - `associate` processes a mutation file whose name ends with `.vcf` (or `.vcf.gz`) as vcf (it was always processed as annovar format, which gave the same result for usual vcf files).
 - `merge_control` outputs the last boundary in the sorted order when it passes the thresholds (it was always dropped).
+- `allele_count` and `associate` work with `pysam` 0.24, where `pysam.faidx` no longer returns the sequence.
 - All the tests use small hg38 data in `tests/data/hg38` and need no download: subsets of CCLE RNA-seq aligned by STAR, mutations lifted over from hg19, and a reference genome masked except around the mutations (`tests/make_hg38_test_data.py`), and synthetic SVs for `associate --sv` (`tests/make_hg38_sv_test_data.py`).

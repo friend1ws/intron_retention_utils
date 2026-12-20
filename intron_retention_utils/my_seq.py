@@ -6,12 +6,9 @@ import pysam
 
 def get_seq(reference, chr, start, end):
 
-    seq = ""
-    for item in pysam.faidx(reference, chr + ":" + str(start) + "-" + str(end)):
-        # if item[0] == ">": continue
-        seq = seq + item.rstrip('\n')
-    seq = seq.replace('>', '')
-    seq = seq.replace(chr + ":" + str(start) + "-" + str(end), '')
+    # pysam.faidx is not used, because it does not return the sequence in pysam 0.24
+    with pysam.FastaFile(reference) as fasta:
+        seq = fasta.fetch(chr, start - 1, end)
 
     if re.search(r'[^ACGTNacgtn]', seq) is not None:
         print("The return value in get_seq function includes non-nucleotide characters:", file = sys.stderr)
