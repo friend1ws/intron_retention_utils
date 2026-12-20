@@ -72,8 +72,8 @@ intron_retention_utils allele_count [-h]
                                     [--genome_id {hg19,hg38,mm10}]
                                     [--donor_size donor_size]
                                     [--acceptor_size acceptor_size]
-                                    [--template_size check_size]
-                                    [--template_score_margin check_size]
+                                    [--template_size template_size]
+                                    [--template_score_margin template_score_margin]
                                     [--read_search_margin read_search_margin]
                                     [--debug]
                                     sequence.bam mutation.txt output.txt
@@ -107,7 +107,7 @@ intron_retention_utils merge_control [-h]
                                      [--ratio_thres RATIO_THRES]
                                      [--sample_num_thres SAMPLE_NUM_THRES]
                                      intron_retention_list.txt
-                                     output_file
+                                     merge_control.bed.gz
 ```
 
 ### filter
