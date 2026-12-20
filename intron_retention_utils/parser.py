@@ -74,7 +74,7 @@ def create_parser():
                               help = "Splicing donor site size (exonic region size, intronic region size) (default: %(default)s)")
 
     allele_count.add_argument("--acceptor_size", metavar = "acceptor_size", default = "8,1", type = str,
-                              help = "Splicing donor site size (intronic region size, exonic region size) (default: %(default)s)")
+                              help = "Splicing acceptor site size (intronic region size, exonic region size) (default: %(default)s)")
 
     allele_count.add_argument("--template_size", metavar = "check_size", default = 10, type = int,
                               help = "Template sequence sizes for checking intron retention (default: %(default)s)")
@@ -155,7 +155,7 @@ def create_parser():
                            help = "Splicing donor site size (exonic region size, intronic region size) (default: %(default)s)")
 
     associate.add_argument("--acceptor_size", metavar = "acceptor_size", default = "6,1", type = str,
-                           help = "Splicing donor site size (intronic region size, exonic region size) (default: %(default)s)")
+                           help = "Splicing acceptor site size (intronic region size, exonic region size) (default: %(default)s)")
 
     associate.add_argument('--mutation_format', choices=['vcf', 'anno'], default = 'vcf',
                            help = "Deprecated. This is not used any more. The format of mutation file vcf or annovar (tsv) format (default: %(default)s)")
