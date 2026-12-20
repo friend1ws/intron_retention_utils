@@ -13,7 +13,7 @@ A software for calculating intron retention events genome-wide from RNA sequenci
 
 ### Software
 
-[bedtools](http://bedtools.readthedocs.io/en/latest/), [hstlib](http://www.htslib.org)
+[bedtools](http://bedtools.readthedocs.io/en/latest/), [htslib](http://www.htslib.org)
 
 ## Install 
 
@@ -23,9 +23,9 @@ pip install intron_retention_utils
 
 Alternatively, you can install from the source code.
 ```
-git clone  https://github.com/friend1ws/intron_retention_util.git
+git clone https://github.com/friend1ws/intron_retention_utils.git
 cd intron_retention_utils
-python setup.py build install
+pip install .
 ```
 
 This package is tested on Python 3.9, 3.12 and 3.13.
@@ -35,16 +35,16 @@ This package is tested on Python 3.9, 3.12 and 3.13.
 ### simple_count
 
 Simple intron retention count program.
-Calculate the number of reads covering each exon-intron boundary and 
-putative intron retention reads (that covering enlarged reagion by specified margin size (e.g. -5bp and +5bp from that boundary).
+Calculate the number of reads covering each exon-intron boundary and
+putative intron retention reads (reads covering the region extended by `--intron_retention_check_size` on both sides of that boundary).
 
 ```
 intron_retention_utils simple_count [-h] 
-                                    [--grc]
+                                    [--grc]
                                     [--genome_id {hg19,hg38,mm10}]
                                     [--intron_retention_check_size intron_retention_check_size]
                                     [--mapping_qual_thres mapping_qual_thres]
-                                    [--keep_improper_pair] [--debug]
+                                    [--keep_improper_pair] [--pass_bam_filt] [--debug]
                                     sequence.bam output_file
 ```
 
@@ -54,8 +54,8 @@ intron_retention_utils simple_count [-h]
 * **Boundary_Pos**: coordinate of the exon-intron boundary (the last exonic base)
 * **Gene_Symbol**: gene symbol of the GENCODE gene model stored in `annot_utils`
 * **Motif_Type**: splicing donor or acceptor
-* **Strand**: transcription starnd of the gene
-* **Junction_List**: cannonical splicing junction list from that exon-intron boundary
+* **Strand**: transcription strand of the gene
+* **Junction_List**: canonical splicing junction list from that exon-intron boundary
 * **Gene_ID_List**: transcript ID list with that exon-intron boundary
 * **Exon_Num_List**: exon numbers for each transcript IDs
 * **Edge_Read_Count**: the number of reads covering each exon-intron boundary
@@ -66,8 +66,9 @@ intron_retention_utils simple_count [-h]
 ### allele_count
 
 ```
-intron_retention_utils allele_count [-h] 
-                                    [--grc]
+intron_retention_utils allele_count [-h]
+                                    --reference reference.fa
+                                    [--grc]
                                     [--genome_id {hg19,hg38,mm10}]
                                     [--donor_size donor_size]
                                     [--acceptor_size acceptor_size]
@@ -75,8 +76,7 @@ intron_retention_utils allele_count [-h]
                                     [--template_score_margin check_size]
                                     [--read_search_margin read_search_margin]
                                     [--debug]
-                                    sequence.bam mutation.txt
-                                    output.txt reference.fa
+                                    sequence.bam mutation.txt output.txt
 ```
 
 #### About result
@@ -84,7 +84,7 @@ intron_retention_utils allele_count [-h]
 * **Gene_Symbol**: gene symbol
 * **Chr_Mut**: chromosome of the mutation
 * **Start_Mut**: start coordinate of the mutation
-* **End_Mut**: end coordinate of the the mutation
+* **End_Mut**: end coordinate of the mutation
 * **Ref_Mut**: reference allele of the mutation
 * **Alt_Mut**: alternative allele of the mutation
 * **Chr_Motif**: chromosome of the splicing motif
@@ -92,10 +92,11 @@ intron_retention_utils allele_count [-h]
 * **End_Motif**: end coordinate of the splicing motif
 * **Type_Motif**: donor or acceptor
 * **Strand_Motif**: transcription strand of the gene 
-* **Splice_Junction_Negative**: the number of normaly spliced reads without the alternative allele
-* **Splice_Junction_Positive**: the number of normaly spliced reads with the alternative allele
+* **Splice_Junction_Negative**: the number of normally spliced reads without the alternative allele
+* **Splice_Junction_Positive**: the number of normally spliced reads with the alternative allele
 * **Intron_Retention_Negative**: the number of putative intron retention reads without the alternative allele
 * **Intron_Retention_Positive**: the number of putative intron retention reads with the alternative allele
+* **IR_Posivite_Max_Overhang**: the maximum length by which the putative intron retention reads with the alternative allele extend into the intron
 
 ### merge_control
 
@@ -103,7 +104,7 @@ Merge the intron retention file of control data (typically) for later filtering.
 
 ```
 intron_retention_utils merge_control [-h] 
-                                     [--ratio_thres RATIO_THRES]
+                                     [--ratio_thres RATIO_THRES]
                                      [--sample_num_thres SAMPLE_NUM_THRES]
                                      intron_retention_list.txt
                                      output_file
@@ -111,10 +112,10 @@ intron_retention_utils merge_control [-h]
 
 ### filter
 
-Filter out intron retentions that do not satisty specified conditions
+Filter out intron retentions that do not satisfy specified conditions
 ```
 intron_retention_utils filter [-h] 
-                              [--num_thres NUM_THRES]
+                              [--num_thres NUM_THRES]
                               [--ratio_thres RATIO_THRES]
                               [--pooled_control_file POOLED_CONTROL_FILE]
                               intron_retention.txt output.txt
@@ -139,9 +140,11 @@ The following columns are added to the input files:
 
 * **Mutation_Key**: vcf format mutation aggregated by commas
 * **Motif_Pos**: coordinate of motif positions
-* **Mutation_Type**: `splicing donor disruption` or `splicing acceptor disruption`
-* **Is_Canonical**: whether the mutation is disrupting cannonical splicing motifs (GT-AG) or not
-* **Intron_Retention_Type**: `direct-impact` or `opposite-side-impact`
+* **Mutation_Type**: `Donor disruption` or `Acceptor disruption`
+* **Is_Canonical**: whether the mutation is disrupting canonical splicing motifs (GT-AG) or not (`Canonical` or `Non-canonical`)
+* **Intron_Retention_Type**: `Direct impact` or `Opposite side impact`
+
+With `--sv`, the **SV_Key** column (the breakpoints of the SV aggregated by commas) is added instead.
 
 ## Changes in v0.7.0
 
