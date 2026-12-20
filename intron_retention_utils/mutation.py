@@ -1,7 +1,7 @@
 #! /usr/bin/env python
 
 from __future__ import print_function
-import sys, subprocess
+import sys, gzip, subprocess
 import pysam
 
 from . import my_seq
@@ -45,7 +45,7 @@ def anno2vcf(input_file, output_file, reference):
 def remove_vcf_header(input_file, output_file):
 
     hout = open(output_file, 'w')
-    with open(input_file, 'r') as hin:
+    with (gzip.open(input_file, 'rt') if input_file.endswith(".gz") else open(input_file, 'r')) as hin:
         for line in hin:
             line = line.rstrip('\n')
             if not line.startswith('#'): print(line, file = hout)

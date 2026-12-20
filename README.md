@@ -152,3 +152,4 @@ The following columns are added to the input files:
 ## Changes in v0.7.0
 
 - `--ratio_thres` of `filter` accepts decimal values (it was parsed as an integer).
+- `associate` processes a mutation file whose name ends with `.vcf` (or `.vcf.gz`) as vcf (it was always processed as annovar format, which gave the same result for usual vcf files).

@@ -278,7 +278,7 @@ def associate_main(args):
     if args.mutation_format == "anno":
         logger.warning("--mutation_format is deprepaced and ignored.")
 
-    is_anno = False if args.mutation_format.endswith(".vcf") or args.mutation_format.endswith(".vcf.gz") else True
+    is_anno = False if args.mutation_file.endswith(".vcf") or args.mutation_file.endswith(".vcf.gz") else True
 
     if is_sv == False:
 
