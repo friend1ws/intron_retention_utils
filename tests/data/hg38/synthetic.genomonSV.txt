@@ -1,0 +1,6 @@
+Chr_1	Pos_1	Dir_1	Chr_2	Pos_2	Dir_2	Inserted_Seq	Variant_Type
+chr22	24011867	+	chr22	24034944	-	---	deletion
+chr22	24023586	-	chr22	24037264	+	ACGT	tandem_duplication
+chr1	17030898	+	chr22	24918790	-	---	translocation
+chr22	24000000	+	chr22	24011358	+	---	inversion
+chr22	24001000	-	chr22	24011357	-	---	inversion

@@ -3,79 +3,51 @@
 import unittest
 import os, tempfile, shutil, filecmp
 import intron_retention_utils
-from .check_download import *
 
+# hg38 test data created by make_hg38_test_data.py (mutations) and make_hg38_sv_test_data.py (synthetic SVs)
 class TestAssociate(unittest.TestCase):
 
     def setUp(self):
-        cur_dir = os.path.dirname(os.path.abspath(__file__))
-        check_download("https://storage.googleapis.com/friend1ws_package_data/common/GRCh37.fa", \
-                       cur_dir + "/resource/reference_genome/GRCh37.fa")
-
         self.parser = intron_retention_utils.parser.create_parser()
-
+        self.data_dir = os.path.dirname(os.path.abspath(__file__)) + "/data/hg38"
+        self.tmp_dir = tempfile.mkdtemp()
 
     def tearDown(self):
-        pass 
+        shutil.rmtree(self.tmp_dir)
 
 
+    # annovar format, where the reference genome is used for the indels
     def test1(self):
 
-        cur_dir = os.path.dirname(os.path.abspath(__file__))
-        tmp_dir = tempfile.mkdtemp()
-
-        simple_count_file = cur_dir + "/data/simple_count/CCLE-HCC1954-RNA-08.ir_simple_count.result.txt"
-        mutation_file = cur_dir + "/data/mutation/CCLE-HCC1954-DNA-08.genomon_mutation.result.txt" 
-        output_file = tmp_dir + "/CCLE-HCC1954-RNA-08.ir_simple_count.associate.txt"
-        ref_genome = cur_dir + "/resource/reference_genome/GRCh37.fa"
-        answer_file = cur_dir + "/data/associate/CCLE-HCC1954-RNA-08.ir_simple_count.associate.txt"
-
-        args = self.parser.parse_args(["associate", simple_count_file, mutation_file, output_file, \
-                                       "--reference", ref_genome])
+        output_file = self.tmp_dir + "/HCC1954_BREAST.ir_simple_count.associate.txt"
+        args = self.parser.parse_args(["associate", self.data_dir + "/HCC1954_BREAST.ir_simple_count.txt",
+                                       self.data_dir + "/HCC1954_BREAST.mutation.txt", output_file,
+                                       "--reference", self.data_dir + "/reference.masked.fa.gz"])
         args.func(args)
 
-        self.assertTrue(filecmp.cmp(output_file, answer_file, shallow=False))
-
-        shutil.rmtree(tmp_dir)
+        self.assertTrue(filecmp.cmp(output_file, self.data_dir + "/HCC1954_BREAST.ir_simple_count.associate.txt", shallow=False))
 
 
+    # vcf format, which gives the same result as test1
     def test2(self):
 
-        cur_dir = os.path.dirname(os.path.abspath(__file__))
-        tmp_dir = tempfile.mkdtemp()
-
-        simple_count_file = cur_dir + "/data/simple_count/CCLE-HCC1954-RNA-08.ir_simple_count.result.txt"
-        mutation_file = cur_dir + "/data/mutation/CCLE-HCC1954-DNA-08.genomon_mutation.result.vcf"
-        output_file = tmp_dir + "/CCLE-HCC1954-RNA-08.ir_simple_count.associate.txt"
-        answer_file = cur_dir + "/data/associate/CCLE-HCC1954-RNA-08.ir_simple_count.associate.txt"
-
-        args = self.parser.parse_args(["associate", simple_count_file, mutation_file, output_file])
+        output_file = self.tmp_dir + "/HCC1954_BREAST.ir_simple_count.associate.txt"
+        args = self.parser.parse_args(["associate", self.data_dir + "/HCC1954_BREAST.ir_simple_count.txt",
+                                       self.data_dir + "/HCC1954_BREAST.mutation.vcf", output_file])
         args.func(args)
 
-        self.assertTrue(filecmp.cmp(output_file, answer_file, shallow=False))
-
-        shutil.rmtree(tmp_dir)
+        self.assertTrue(filecmp.cmp(output_file, self.data_dir + "/HCC1954_BREAST.ir_simple_count.associate.txt", shallow=False))
 
 
     def test3(self):
 
-        cur_dir = os.path.dirname(os.path.abspath(__file__))
-        tmp_dir = tempfile.mkdtemp()
-
-        simple_count_file = cur_dir + "/data/simple_count/CCLE-GSU-RNA-08.ir_simple_count.txt"
-        sv_file = cur_dir + "/data/sv/CCLE-GSU-DNA-08.genomonSV.result.filt.txt"
-        output_file = tmp_dir + "/CCLE-GSU-RNA-08.ir_simple_count.associate.txt"
-        answer_file = cur_dir + "/data/associate/CCLE-GSU-RNA-08.ir_simple_count.associate.txt"
-
-        args = self.parser.parse_args(["associate", "--sv", simple_count_file, sv_file, output_file])
+        output_file = self.tmp_dir + "/HCC1954_BREAST.ir_simple_count.associate_sv.txt"
+        args = self.parser.parse_args(["associate", "--sv", self.data_dir + "/HCC1954_BREAST.ir_simple_count.txt",
+                                       self.data_dir + "/synthetic.genomonSV.txt", output_file])
         args.func(args)
 
-        self.assertTrue(filecmp.cmp(output_file, answer_file, shallow=False))
-
-        shutil.rmtree(tmp_dir)
+        self.assertTrue(filecmp.cmp(output_file, self.data_dir + "/HCC1954_BREAST.ir_simple_count.associate_sv.txt", shallow=False))
 
 
 if __name__ == "__main__":
     unittest.main()
-
-

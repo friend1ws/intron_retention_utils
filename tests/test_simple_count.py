@@ -3,44 +3,28 @@
 import unittest
 import os, tempfile, shutil, filecmp
 import intron_retention_utils
-from .check_download import *
 
+# hg38 test data created by make_hg38_test_data.py, run with the default settings (hg38, gencode)
 class TestSimpleCount(unittest.TestCase):
 
     def setUp(self):
-        cur_dir = os.path.dirname(os.path.abspath(__file__))
-
-        check_download("https://storage.googleapis.com/friend1ws_package_data/intron_retention_utils/CCLE-HCC1954-RNA-08.chr21_chr22_20percent.Aligned.sortedByCoord.out.bam", \
-                       cur_dir + "/resource/bam/CCLE-HCC1954-RNA-08.chr21_chr22_20percent.Aligned.sortedByCoord.out.bam")
-
-        check_download("https://storage.googleapis.com/friend1ws_package_data/intron_retention_utils/CCLE-HCC1954-RNA-08.chr21_chr22_20percent.Aligned.sortedByCoord.out.bam.bai", \
-                       cur_dir + "/resource/bam/CCLE-HCC1954-RNA-08.chr21_chr22_20percent.Aligned.sortedByCoord.out.bam.bai")
-
         self.parser = intron_retention_utils.parser.create_parser()
-
+        self.data_dir = os.path.dirname(os.path.abspath(__file__)) + "/data/hg38"
+        self.tmp_dir = tempfile.mkdtemp()
 
     def tearDown(self):
-       cur_dir = os.path.dirname(os.path.abspath(__file__))
-       shutil.rmtree(cur_dir + "/resource/bam")
- 
+        shutil.rmtree(self.tmp_dir)
+
 
     def test1(self):
 
-        cur_dir = os.path.dirname(os.path.abspath(__file__))
-        tmp_dir = tempfile.mkdtemp()
+        for sample in ["HCC1954_BREAST", "NCIH2009_LUNG", "COLO829_SKIN"]:
+            output_file = self.tmp_dir + "/" + sample + ".ir_simple_count.txt"
+            args = self.parser.parse_args(["simple_count", self.data_dir + "/" + sample + ".bam", output_file])
+            args.func(args)
 
-        input_bam = cur_dir + "/resource/bam/CCLE-HCC1954-RNA-08.chr21_chr22_20percent.Aligned.sortedByCoord.out.bam"
-        output_file = tmp_dir + "/CCLE-HCC1954-RNA-08.chr21_chr22_20percent.ir_simple_count.result.txt"
-        answer_file = cur_dir + "/data/simple_count/CCLE-HCC1954-RNA-08.chr21_chr22_20percent.ir_simple_count.result.txt"
+            self.assertTrue(filecmp.cmp(output_file, self.data_dir + "/" + sample + ".ir_simple_count.txt", shallow=False))
 
-        args = self.parser.parse_args(["simple_count", input_bam, output_file])
-        args.func(args)
-
-        self.assertTrue(filecmp.cmp(output_file, answer_file, shallow=False))
-
-        shutil.rmtree(tmp_dir)
 
 if __name__ == "__main__":
     unittest.main()
-
-
