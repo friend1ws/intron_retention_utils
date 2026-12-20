@@ -24,9 +24,6 @@ def create_parser():
     simple_count.add_argument("output_file", metavar = "output_file", default = None, type = str, 
                               help = "Path to the output")
 
-    simple_count.add_argument("--grc", default = False, action = 'store_true',
-                              help = "Deprecated. This is not used any more. Convert chromosome names to Genome Reference Consortium nomenclature (default: %(default)s)")
-
     simple_count.add_argument("--genome_id", choices = ["hg19", "hg38", "mm10"], default = "hg38",
                               help = "Genome id used for selecting UCSC-GRC chromosome name corresponding files (default: %(default)s)")
 
@@ -63,9 +60,6 @@ def create_parser():
 
     allele_count.add_argument("--reference", metavar = "reference.fa", default = None, type = str, required = True,
                               help = "Path to the reference genome file")
-
-    allele_count.add_argument("--grc", default = False, action = 'store_true',
-                              help = "Deprecated. This is not used any more. Convert chromosome names to Genome Reference Consortium nomenclature (default: %(default)s)")
 
     allele_count.add_argument("--genome_id", choices = ["hg19", "hg38", "mm10"], default = "hg38",
                               help = "Genome id used for selecting UCSC-GRC chromosome name corresponding files (default: %(default)s)")
@@ -156,9 +150,6 @@ def create_parser():
 
     associate.add_argument("--acceptor_size", metavar = "acceptor_size", default = "6,1", type = str,
                            help = "Splicing acceptor site size (intronic region size, exonic region size) (default: %(default)s)")
-
-    associate.add_argument('--mutation_format', choices=['vcf', 'anno'], default = 'vcf',
-                           help = "Deprecated. This is not used any more. The format of mutation file vcf or annovar (tsv) format (default: %(default)s)")
 
     associate.add_argument("--reference", metavar = "reference.fa", type = str, 
                            help = "Path to the reference genome sequence (necessary for mutation files in annovar format)")

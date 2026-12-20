@@ -20,9 +20,6 @@ def simple_count_main(args):
     from . import simple_count
     from annot_utils.utils import grc_check
 
-    if args.grc == True:
-        logger.warning("--grc argument is deprecated and ignored.")
-
     is_grc = grc_check(args.bam_file)
     
     output_dir = os.path.dirname(args.output_file)
@@ -81,9 +78,6 @@ def allele_count_main(args):
     from . import mutation, allele_count, template_match
 
     from annot_utils.utils import grc_check
-
-    if args.grc == True:
-        logger.warning("--grc argument is deprecated and ignored.")
 
     is_grc = grc_check(args.bam_file)
 
@@ -273,9 +267,6 @@ def associate_main(args):
     from . import mutation, associate
 
     is_sv = True if args.sv else False
-
-    if args.mutation_format == "anno":
-        logger.warning("--mutation_format is deprepaced and ignored.")
 
     is_anno = False if args.mutation_file.endswith(".vcf") or args.mutation_file.endswith(".vcf.gz") else True
 

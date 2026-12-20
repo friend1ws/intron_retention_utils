@@ -39,8 +39,7 @@ Calculate the number of reads covering each exon-intron boundary and
 putative intron retention reads (reads covering the region extended by `--intron_retention_check_size` on both sides of that boundary).
 
 ```
-intron_retention_utils simple_count [-h] 
-                                    [--grc]
+intron_retention_utils simple_count [-h]
                                     [--genome_id {hg19,hg38,mm10}]
                                     [--intron_retention_check_size intron_retention_check_size]
                                     [--mapping_qual_thres mapping_qual_thres]
@@ -68,7 +67,6 @@ intron_retention_utils simple_count [-h]
 ```
 intron_retention_utils allele_count [-h]
                                     --reference reference.fa
-                                    [--grc]
                                     [--genome_id {hg19,hg38,mm10}]
                                     [--donor_size donor_size]
                                     [--acceptor_size acceptor_size]
@@ -127,7 +125,6 @@ Associate intron retention counts (typically output of simple_count commands) wi
 ```
 intron_retention_utils associate [-h] [--donor_size donor_size]
                                         [--acceptor_size acceptor_size]
-                                        [--mutation_format {vcf,anno}]
                                         [--reference reference.fa] [--sv]
                                         [--intron_margin intron_margin]
                                         [--debug]
@@ -155,6 +152,7 @@ With `--sv`, the **SV_Key** column (the breakpoints of the SV aggregated by comm
 - The defaults of `--donor_size` and `--acceptor_size` of `allele_count` are `3,6` and `6,1` (they were `2,6` and `8,1`), the same as `associate`, `junc_utils` and `SAVNet`.
 - `associate` processes a mutation file whose name ends with `.vcf` (or `.vcf.gz`) as vcf (it was always processed as annovar format, which gave the same result for usual vcf files).
 - `merge_control` outputs the last boundary in the sorted order when it passes the thresholds (it was always dropped).
+- `--grc` of `simple_count` and `allele_count`, and `--mutation_format` of `associate` are removed (they had been ignored). Chromosome names and mutation file formats are detected from the input files.
 - The last column of `allele_count` is renamed from `IR_Posivite_Max_Overhang` to `IR_Positive_Max_Overhang`.
 - `allele_count` and `associate` work with `pysam` 0.24, where `pysam.faidx` no longer returns the sequence.
 - `allele_count` uses `parasail` for the Smith-Waterman alignment, so the shared library of [SSW](https://github.com/mengyao/Complete-Striped-Smith-Waterman-Library) (`libssw.so` in `LD_LIBRARY_PATH`) is no longer needed. The alignment scores are the same.
