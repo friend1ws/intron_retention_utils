@@ -1,7 +1,7 @@
 # intron_retention_utils
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPL%20v3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
-[![Build Status](https://travis-ci.org/friend1ws/intron_retention_utils.svg?branch=devel)](https://travis-ci.org/friend1ws/intron_retention_utils)
+[![test](https://github.com/friend1ws/intron_retention_utils/actions/workflows/test.yml/badge.svg)](https://github.com/friend1ws/intron_retention_utils/actions/workflows/test.yml)
 
 A software for calculating intron retention events genome-wide from RNA sequencing data.
 
@@ -28,7 +28,7 @@ cd intron_retention_utils
 python setup.py build install
 ```
 
-This package has been tested on Python 2.7, 3.5, 3.6.
+This package is tested on Python 3.9, 3.12 and 3.13.
 
 ## Preparation
 

@@ -1,0 +1,32 @@
+name: test
+
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.9", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      # bgzip, tabix and bedtools
+      - run: sudo apt-get update && sudo apt-get install -y tabix bedtools
+
+      - run: pip install .
+
+      # Smith-Waterman library used by allele_count
+      - name: Build libssw
+        run: |
+          wget -q https://github.com/mengyao/Complete-Striped-Smith-Waterman-Library/archive/v1.1.tar.gz
+          tar zxf v1.1.tar.gz
+          cd Complete-Striped-Smith-Waterman-Library-1.1/src
+          gcc -Wall -O3 -pipe -fPIC -shared -rdynamic -o libssw.so ssw.c ssw.h
+          echo "LD_LIBRARY_PATH=$PWD" >> $GITHUB_ENV
+
+      - run: python -m unittest discover -s tests -t .
