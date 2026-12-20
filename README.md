@@ -9,7 +9,7 @@ A software for calculating intron retention events genome-wide from RNA sequenci
 
 ### Python
 
-`pysam>=0.9.0`,[`annot_utils>=0.3.0`](https://github.com/friend1ws/annot_utils) packages.
+`pysam>=0.9.0`,[`annot_utils>=0.4.1`](https://github.com/friend1ws/annot_utils) packages.
 
 ### Software
 
@@ -58,12 +58,12 @@ intron_retention_utils simple_count [-h]
 
 * **Chr**: chromosome of the exon-intron boundary
 * **Boundary_Pos**: coordinate of the exon-intron boundary (the last exonic base)
-* **Gene_Symbol**: gene symbol from refGene.txt.gz
+* **Gene_Symbol**: gene symbol of the GENCODE gene model stored in `annot_utils`
 * **Motif_Type**: splicing donor or acceptor
 * **Strand**: transcription starnd of the gene
 * **Junction_List**: cannonical splicing junction list from that exon-intron boundary
-* **Gene_ID_List**: refGene ID list with that exon-intron boundary
-* **Exon_Num_List**: exon numbers for each refGene IDs
+* **Gene_ID_List**: transcript ID list with that exon-intron boundary
+* **Exon_Num_List**: exon numbers for each transcript IDs
 * **Edge_Read_Count**: the number of reads covering each exon-intron boundary
 * **Intron_Retention_Read_Count**: the number of putative intron retention reads
 
@@ -151,6 +151,9 @@ The following columns are added to the input files:
 
 ## Changes in v0.7.0
 
+- `annot_utils>=0.4.1` is required.
+- The default of `--genome_id` is `hg38` (it was `hg19`), following `annot_utils` v0.4.1.
+- Exon-intron boundaries are taken from the GENCODE gene model (it was refGene), following `annot_utils` v0.4.0, so `Gene_ID_List` shows Ensembl transcript IDs (e.g., `ENST00000623236.1_4`).
 - `--ratio_thres` of `filter` accepts decimal values (it was parsed as an integer).
 - The defaults of `--donor_size` and `--acceptor_size` of `allele_count` are `3,6` and `6,1` (they were `2,6` and `8,1`), the same as `associate`, `junc_utils` and `SAVNet`.
 - `associate` processes a mutation file whose name ends with `.vcf` (or `.vcf.gz`) as vcf (it was always processed as annovar format, which gave the same result for usual vcf files).

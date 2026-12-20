@@ -40,7 +40,7 @@ setup(
     ],
 
     packages = find_packages(exclude = ['tests']),
-    install_requires = [],
+    install_requires = ['annot_utils>=0.4.1', 'pysam'],
 
     entry_points = {'console_scripts': ['intron_retention_utils = intron_retention_utils:main']}
 

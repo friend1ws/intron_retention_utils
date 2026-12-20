@@ -27,7 +27,7 @@ def create_parser():
     simple_count.add_argument("--grc", default = False, action = 'store_true',
                               help = "Deprecated. This is not used any more. Convert chromosome names to Genome Reference Consortium nomenclature (default: %(default)s)")
 
-    simple_count.add_argument("--genome_id", choices = ["hg19", "hg38", "mm10"], default = "hg19",
+    simple_count.add_argument("--genome_id", choices = ["hg19", "hg38", "mm10"], default = "hg38",
                               help = "Genome id used for selecting UCSC-GRC chromosome name corresponding files (default: %(default)s)")
 
     simple_count.add_argument("--intron_retention_check_size", metavar = "intron_retention_check_size", default = 10, type = int,
@@ -67,7 +67,7 @@ def create_parser():
     allele_count.add_argument("--grc", default = False, action = 'store_true',
                               help = "Deprecated. This is not used any more. Convert chromosome names to Genome Reference Consortium nomenclature (default: %(default)s)")
 
-    allele_count.add_argument("--genome_id", choices = ["hg19", "hg38", "mm10"], default = "hg19",
+    allele_count.add_argument("--genome_id", choices = ["hg19", "hg38", "mm10"], default = "hg38",
                               help = "Genome id used for selecting UCSC-GRC chromosome name corresponding files (default: %(default)s)")
 
     allele_count.add_argument("--donor_size", metavar = "donor_size", default = "3,6", type = str,
