@@ -48,7 +48,7 @@ def generate_mutation_target(input_file, output_file, output_header, donor_size,
 
                 junc_match = re.match(r'([^ \t\n\r\f\v,]+)\:(\d+)\-(\d+)', junc)
                 if junc_match is None: 
-                    print >> sys.stderr, "junction mismatch at " + '\n' + '\t'.join(F)
+                    print("junction mismatch at " + '\n' + '\t'.join(F), file = sys.stderr)
                     sys.exit(1)
 
                 opposite_motif_type = "donor" if motif_type == "acceptor" else "acceptor"
