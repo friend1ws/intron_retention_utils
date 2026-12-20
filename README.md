@@ -28,7 +28,7 @@ cd intron_retention_utils
 pip install .
 ```
 
-This package is tested on Python 3.9, 3.12 and 3.13.
+This package is tested on Python 3.11, 3.12, 3.13 and 3.14.
 
 ## Commands
 
