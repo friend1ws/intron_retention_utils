@@ -1,6 +1,5 @@
 #! /usr/bin/env python
 
-from __future__ import print_function
 import pysam
 
 def filter_intron_retention(input_file, output_file, control_file, num_thres, ratio_thres):
@@ -36,9 +35,7 @@ def filter_intron_retention(input_file, output_file, control_file, num_thres, ra
                 tabixErrorFlag = 0
                 try:
                     records = control_db.fetch(F[0], int(F[1]) - 5, int(F[1]) + 5)
-                except Exception as inst:
-                    # print >> sys.stderr, "%s: %s" % (type(inst), inst.args)
-                    # tabixErrorMsg = str(inst.args)
+                except Exception:
                     tabixErrorFlag = 1
 
                 control_flag = 0;

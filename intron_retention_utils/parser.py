@@ -24,10 +24,7 @@ def create_parser():
     simple_count.add_argument("output_file", metavar = "output_file", default = None, type = str, 
                               help = "Path to the output")
 
-    simple_count.add_argument("--grc", default = False, action = 'store_true',
-                              help = "Deprecated. This is not used any more. Convert chromosome names to Genome Reference Consortium nomenclature (default: %(default)s)")
-
-    simple_count.add_argument("--genome_id", choices = ["hg19", "hg38", "mm10"], default = "hg19",
+    simple_count.add_argument("--genome_id", choices = ["hg19", "hg38", "mm10"], default = "hg38",
                               help = "Genome id used for selecting UCSC-GRC chromosome name corresponding files (default: %(default)s)")
 
     simple_count.add_argument("--intron_retention_check_size", metavar = "intron_retention_check_size", default = 10, type = int,
@@ -40,7 +37,7 @@ def create_parser():
                               help = "Keep improper paired reads (activate for single end reads) (default: %(default)s)")
 
     simple_count.add_argument("--pass_bam_filt", action = 'store_true', default = False,
-                              help = "Skip the bam filtering step where improer pairs, duplicated reads and supplementary reads are removed (default: %(default)s)")
+                              help = "Skip the bam filtering step where improper pairs, duplicated reads and supplementary reads are removed (default: %(default)s)")
 
     simple_count.add_argument("--debug", default = False, action = 'store_true', help = "Keep intermediate files")
 
@@ -64,22 +61,19 @@ def create_parser():
     allele_count.add_argument("--reference", metavar = "reference.fa", default = None, type = str, required = True,
                               help = "Path to the reference genome file")
 
-    allele_count.add_argument("--grc", default = False, action = 'store_true',
-                              help = "Deprecated. This is not used any more. Convert chromosome names to Genome Reference Consortium nomenclature (default: %(default)s)")
-
-    allele_count.add_argument("--genome_id", choices = ["hg19", "hg38", "mm10"], default = "hg19",
+    allele_count.add_argument("--genome_id", choices = ["hg19", "hg38", "mm10"], default = "hg38",
                               help = "Genome id used for selecting UCSC-GRC chromosome name corresponding files (default: %(default)s)")
 
-    allele_count.add_argument("--donor_size", metavar = "donor_size", default = "2,6", type = str,
+    allele_count.add_argument("--donor_size", metavar = "donor_size", default = "3,6", type = str,
                               help = "Splicing donor site size (exonic region size, intronic region size) (default: %(default)s)")
 
-    allele_count.add_argument("--acceptor_size", metavar = "acceptor_size", default = "8,1", type = str,
-                              help = "Splicing donor site size (intronic region size, exonic region size) (default: %(default)s)")
+    allele_count.add_argument("--acceptor_size", metavar = "acceptor_size", default = "6,1", type = str,
+                              help = "Splicing acceptor site size (intronic region size, exonic region size) (default: %(default)s)")
 
-    allele_count.add_argument("--template_size", metavar = "check_size", default = 10, type = int,
+    allele_count.add_argument("--template_size", metavar = "template_size", default = 10, type = int,
                               help = "Template sequence sizes for checking intron retention (default: %(default)s)")
 
-    allele_count.add_argument("--template_score_margin", metavar = "check_size", default = 3, type = int,
+    allele_count.add_argument("--template_score_margin", metavar = "template_score_margin", default = 3, type = int,
                               help = "Margin size for checking template match score (default: %(default)s)")
 
     allele_count.add_argument("--read_search_margin", metavar = "read_search_margin", default = 10, type = int,
@@ -97,7 +91,7 @@ def create_parser():
     merge_control.add_argument("intron_retention_list", metavar = "intron_retention_list.txt", default = None, type = str,
                                help = "Intron retention file path list")
 
-    merge_control.add_argument("output_file", metavar = "merge_control.bedpe.gz", default = None, type = str,
+    merge_control.add_argument("output_file", metavar = "merge_control.bed.gz", default = None, type = str,
                                help = "Path of the bgzip-compressed and tabix-indexed output file")
 
 
@@ -107,7 +101,7 @@ def create_parser():
 
     merge_control.add_argument("--sample_num_thres", type = int, default = 2,
                                help = "Register intron retentions whose ratios (Intron_Retention_Read_Count / Edge_Read_Count) \
-                               are above the specifed value by ratio_thres in at least the specified number of sample by this parameter \
+                               are above the specified value by ratio_thres in at least the specified number of samples by this parameter \
                                 (default: %(default)s)")
 
     merge_control.set_defaults(func = merge_control_main)
@@ -116,7 +110,7 @@ def create_parser():
     # filter
 
     filter = subparsers.add_parser("filter",
-                                   help = "Filter out intron retentions that do not satisty specified conditions")
+                                   help = "Filter out intron retentions that do not satisfy specified conditions")
 
     filter.add_argument("intron_retention_file", metavar = "intron_retention.txt", default = None, type = str,
                         help = "Path to intron retention file generated by simple_count command")
@@ -127,8 +121,8 @@ def create_parser():
     filter.add_argument("--num_thres", type = int, default = 3,
                         help = "Remove intron retentions whose supporting read numbers are below this value (default: %(default)s)")
 
-    filter.add_argument("--ratio_thres", type = int, default = 0.05,
-                        help = "Remove intron retentions whose whose ratios (Intron_Retention_Read_Count / Edge_Read_Count) \
+    filter.add_argument("--ratio_thres", type = float, default = 0.05,
+                        help = "Remove intron retentions whose ratios (Intron_Retention_Read_Count / Edge_Read_Count) \
                         are below this value (default: %(default)s)")
                                
     filter.add_argument("--pooled_control_file", default = None, type = str,
@@ -155,16 +149,13 @@ def create_parser():
                            help = "Splicing donor site size (exonic region size, intronic region size) (default: %(default)s)")
 
     associate.add_argument("--acceptor_size", metavar = "acceptor_size", default = "6,1", type = str,
-                           help = "Splicing donor site size (intronic region size, exonic region size) (default: %(default)s)")
-
-    associate.add_argument('--mutation_format', choices=['vcf', 'anno'], default = 'vcf',
-                           help = "Deprecated. This is not used any more. The format of mutation file vcf or annovar (tsv) format (default: %(default)s)")
+                           help = "Splicing acceptor site size (intronic region size, exonic region size) (default: %(default)s)")
 
     associate.add_argument("--reference", metavar = "reference.fa", type = str, 
-                           help = "Path to the reference genomoe sequence (necessary when --mutation format is anno)")
+                           help = "Path to the reference genome sequence (necessary for mutation files in annovar format)")
 
     associate.add_argument('--sv', action='store_true',
-                           help = "Analysis structural variation file")
+                           help = "Analyze a structural variation file")
 
     associate.add_argument("--intron_margin", metavar = "intron_margin", default = 10, type = int,
                            help = "Margin size of intron region for checking associations with sv breakpoints (default: %(default)s)")

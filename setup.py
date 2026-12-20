@@ -25,7 +25,7 @@ setup(
     long_description_content_type='text/markdown',     
     url = 'https://github.com/friend1ws/intron_retention_utils',
     author = 'Yuichi Shiraishi',
-    author_email = 'friend1ws@gamil.com',
+    author_email = 'friend1ws@gmail.com',
     license = 'GPLv3',
 
     classifiers = [
@@ -33,14 +33,13 @@ setup(
         'Intended Audience :: Science/Research',
         'License :: OSI Approved :: GNU General Public License v3 (GPLv3)',
         'Operating System :: Unix',
-        'Programming Language :: Python :: 2.7',
-        'Programming Language :: Python :: 3.6',    
-        'Programming Language :: Python :: 3.7',
+        'Programming Language :: Python :: 3',
         'Topic :: Scientific/Engineering :: Bio-Informatics'
     ],
 
     packages = find_packages(exclude = ['tests']),
-    install_requires = [],
+    python_requires = '>=3.9',
+    install_requires = ['annot_utils>=0.4.1', 'pysam', 'parasail'],
 
     entry_points = {'console_scripts': ['intron_retention_utils = intron_retention_utils:main']}
 

@@ -1,8 +1,6 @@
 #! /usr/bin/env python
 
-from __future__ import print_function
-import sys, subprocess
-import pysam
+import gzip, subprocess
 
 from . import my_seq
 
@@ -45,7 +43,7 @@ def anno2vcf(input_file, output_file, reference):
 def remove_vcf_header(input_file, output_file):
 
     hout = open(output_file, 'w')
-    with open(input_file, 'r') as hin:
+    with (gzip.open(input_file, 'rt') if input_file.endswith(".gz") else open(input_file, 'r')) as hin:
         for line in hin:
             line = line.rstrip('\n')
             if not line.startswith('#'): print(line, file = hout)
@@ -101,7 +99,6 @@ def anno2bed(mutation_file, output_file):
 def genosv2bed(input_file, output_file):
 
     hout = open(output_file, 'w')
-    num = 1
     with open(input_file, 'r') as hin:
         for line in hin:
             F = line.rstrip('\n').split('\t')

@@ -1,6 +1,5 @@
 #! /usr/bin/env python
 
-from __future__ import print_function
 import sys, re, random, pysam
 
 from . import my_seq
@@ -203,9 +202,9 @@ def extract_read_around_boundary(bam_file, output_file, reference, motif_chr, mo
     hout.close()
 
 
-def get_max_overhang_size(supprting_reads, motif_start, motif_end, motif_type, motif_strand, donor_size, acceptor_size): 
+def get_max_overhang_size(supporting_reads, motif_start, motif_end, motif_type, motif_strand, donor_size, acceptor_size): 
 
-    if len(supprting_reads) == 0:
+    if len(supporting_reads) == 0:
         return 0
 
     donor_size_exon, donor_size_intron = [int(x) for x in donor_size.split(',')]
@@ -232,7 +231,7 @@ def get_max_overhang_size(supprting_reads, motif_start, motif_end, motif_type, m
 
 
     max_overhang_size = 0
-    for sread in supprting_reads:
+    for sread in supporting_reads:
         sread_info = sread.split('_')
         sread_start, sread_end, sread_cigarstring = int(sread_info[-3]), int(sread_info[-2]), sread_info[-1]
 

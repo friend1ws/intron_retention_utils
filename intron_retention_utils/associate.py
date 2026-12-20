@@ -1,6 +1,5 @@
 #! /usr/bin/env python
 
-from __future__ import print_function
 import sys, re, subprocess
 
 def generate_mutation_target(input_file, output_file, output_header, donor_size, acceptor_size):
@@ -48,7 +47,7 @@ def generate_mutation_target(input_file, output_file, output_header, donor_size,
 
                 junc_match = re.match(r'([^ \t\n\r\f\v,]+)\:(\d+)\-(\d+)', junc)
                 if junc_match is None: 
-                    print >> sys.stderr, "junction mismatch at " + '\n' + '\t'.join(F)
+                    print("junction mismatch at " + '\n' + '\t'.join(F), file = sys.stderr)
                     sys.exit(1)
 
                 opposite_motif_type = "donor" if motif_type == "acceptor" else "acceptor"
@@ -181,21 +180,6 @@ def process_result_sv(input_file, intron_retention_header_file, output_file):
             F = line.rstrip('\n').split('\t')
 
             sv_key = F[4]
-
-            """
-            # check direction consistency
-            consistent_flag = 0
-
-            if F[11] not in ["donor", "acceptor"]: print "error!!"
-            if F[12] not in ['+', '-']: print "error!!"
-
-            if F[11] == "donor" and F[12] == "+" and F[3] == "-": consistent_flag = 1
-            if F[11] == "donor" and F[12] == "-" and F[3] == "+": consistent_flag = 1
-            if F[11] == "acceptor" and F[12] == "+" and F[3] == "+": consistent_flag = 1
-            if F[11] == "acceptor" and F[12] == "-" and F[3] == "-": consistent_flag = 1
-
-            if consistent_flag == 1: continue
-            """
             print('\t'.join(F[8:]) + '\t' + sv_key, file = hout)
 
     hout.close()
