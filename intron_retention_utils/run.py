@@ -1,18 +1,9 @@
 #! /usr/bin/env python
 
-from __future__ import print_function
-import sys, os, subprocess
+import os, subprocess
 
 import annot_utils.boundary
 
-from . import intron_db
-from .logger import get_logger
-logger = get_logger()
-
-try:
-    from builtins import round
-except ImportError:
-    pass
 
 
 def simple_count_main(args):
@@ -21,16 +12,16 @@ def simple_count_main(args):
     from annot_utils.utils import grc_check
 
     is_grc = grc_check(args.bam_file)
-    
+
     output_dir = os.path.dirname(args.output_file)
     if output_dir != "" and not os.path.exists(output_dir):
        os.makedirs(output_dir)
 
 
-    annot_utils.boundary.make_boundary_info(args.output_file + ".refGene.edge.bed.gz", args.genome_id, is_grc, "1,0", "0,1")
+    annot_utils.boundary.make_boundary_info(args.output_file + ".boundary.bed.gz", args.genome_id, is_grc, "1,0", "0,1")
 
-    intron_db.broaden_edge(args.output_file + ".refGene.edge.bed.gz", 
-                           args.output_file + ".refGene.edge_broaden.bed",
+    simple_count.broaden_edge(args.output_file + ".boundary.bed.gz", 
+                           args.output_file + ".boundary_broaden.bed",
                            args.intron_retention_check_size)
 
     if not args.pass_bam_filt:
@@ -39,16 +30,11 @@ def simple_count_main(args):
 
     intersect_abam = args.bam_file if args.pass_bam_filt else args.output_file + ".filt.bam"
     hout = open(args.output_file + ".edge_broaden.bed", 'w')
-    s_ret = subprocess.check_call(["bedtools", "intersect", "-a", intersect_abam, "-b",
-                               args.output_file + ".refGene.edge_broaden.bed", "-split", "-wo", "-bed"], stdout = hout)
+    subprocess.check_call(["bedtools", "intersect", "-a", intersect_abam, "-b",
+                           args.output_file + ".boundary_broaden.bed", "-split", "-wo", "-bed"], stdout = hout)
     hout.close()
 
-    if s_ret != 0:
-        logger.error("Error in generating edge_broaden.bed")
-        sys.exit(1)
-
-    simple_count.summarize_edge(args.output_file + ".edge.bed",
-                                args.output_file + ".edge_broaden.bed",
+    simple_count.summarize_edge(args.output_file + ".edge_broaden.bed",
                                 args.output_file + ".unsorted",
                                 args.intron_retention_check_size,
                                 args.mapping_qual_thres)
@@ -66,9 +52,9 @@ def simple_count_main(args):
 
     if not args.debug:
         if not args.pass_bam_filt: subprocess.check_call(["rm", "-rf", args.output_file + ".filt.bam"])
-        subprocess.check_call(["rm", "-rf", args.output_file + ".refGene.edge.bed.gz"])
-        subprocess.check_call(["rm", "-rf", args.output_file + ".refGene.edge.bed.gz.tbi"])
-        subprocess.check_call(["rm", "-rf", args.output_file + ".refGene.edge_broaden.bed"])
+        subprocess.check_call(["rm", "-rf", args.output_file + ".boundary.bed.gz"])
+        subprocess.check_call(["rm", "-rf", args.output_file + ".boundary.bed.gz.tbi"])
+        subprocess.check_call(["rm", "-rf", args.output_file + ".boundary_broaden.bed"])
         subprocess.check_call(["rm", "-rf", args.output_file + ".edge_broaden.bed"])
         subprocess.check_call(["rm", "-rf", args.output_file + ".unsorted"])
 
@@ -81,33 +67,19 @@ def allele_count_main(args):
 
     is_grc = grc_check(args.bam_file)
 
-
     output_dir = os.path.dirname(args.output_file)
     if output_dir != "" and not os.path.exists(output_dir):
        os.makedirs(output_dir)
 
-    # intron_db.generate_intron_retention_list(args.ref_gene_file, args.output_file + ".intron_retention_list.bed", 
-    #                                          args.donor_size, args.acceptor_size, args.chr_name_list)
-
-    annot_utils.boundary.make_boundary_info(args.output_file + ".refGene.edge.bed.gz", args.genome_id, is_grc, args.donor_size, args.acceptor_size)
+    annot_utils.boundary.make_boundary_info(args.output_file + ".boundary.bed.gz", args.genome_id, is_grc, args.donor_size, args.acceptor_size)
 
     mutation.anno2bed(args.mutation_file, args.output_file + ".mutation_list.bed")
 
     hout = open(args.output_file + ".mutation_list.overlap.bed", 'w')
     subprocess.check_call(["bedtools", "intersect", "-a", args.output_file + ".mutation_list.bed",
-                     "-b", args.output_file + ".refGene.edge.bed.gz", "-wa", "-wb"], stdout = hout)
+                     "-b", args.output_file + ".boundary.bed.gz", "-wa", "-wb"], stdout = hout)
     hout.close()
    
-    """ 
-    cnum = 0
-    hout = open(args.output_file, 'w')
-    # print header
-    print('\t'.join(["Gene_Symbol", "Chr_Mut", "Start_Mut", "End_Mut", "Ref_Mut", "Alt_Mut", 
-                     "Chr_Motif", "Start_Motif", "End_Motif", "Type_Motif", "Strand_Motif",
-                     "Splice_Junction_Negative", "Splice_Junction_Positive",
-                     "Intron_Retention_Negative", "Intron_Retention_Positive"]), file = hout)
-    """
-
     cnum = 0
     hout = open(args.output_file + ".unsorted", 'w')
     with open(args.output_file + ".mutation_list.overlap.bed", 'r') as hin:
@@ -165,8 +137,8 @@ def allele_count_main(args):
 
 
     if not args.debug:
-        subprocess.check_call(["rm", "-rf", args.output_file + ".refGene.edge.bed.gz"])
-        subprocess.check_call(["rm", "-rf", args.output_file + ".refGene.edge.bed.gz.tbi"])
+        subprocess.check_call(["rm", "-rf", args.output_file + ".boundary.bed.gz"])
+        subprocess.check_call(["rm", "-rf", args.output_file + ".boundary.bed.gz.tbi"])
         subprocess.check_call(["rm", "-rf", args.output_file + ".mutation_list.bed"])
         subprocess.check_call(["rm", "-rf", args.output_file + ".mutation_list.overlap.bed"]) 
         subprocess.check_call(["rm", "-rf", args.output_file + ".unsorted"])
@@ -203,17 +175,14 @@ def merge_control_main(args):
     hout.close()            
 
     hout = open(args.output_file + ".sorted", 'w')
-    s_ret = subprocess.check_call(["sort", "-f", "-k2,2", "-k3,3n", "-k4,4", "-k1,1", args.output_file + ".unsorted"], stdout = hout)
+    subprocess.check_call(["sort", "-f", "-k2,2", "-k3,3n", "-k4,4", "-k1,1", args.output_file + ".unsorted"], stdout = hout)
     hout.close()
-
-    if s_ret != 0:
-        logger.error("Error in sorting merged junction file.")
-        sys.exit(1)
 
     hout = open(args.output_file + ".merged", 'w')
     with open(args.output_file + ".sorted", 'r') as hin:
         temp_key = ""
         temp_ratio = []
+        temp_read_count = []
         for line in hin:
             F = line.rstrip('\n').split('\t')
             key = '\t'.join(F[1:9])
@@ -238,18 +207,10 @@ def merge_control_main(args):
 
 
     hout = open(args.output_file, 'w')
-    s_ret = subprocess.check_call(["bgzip", "-f", "-c", args.output_file + ".merged"], stdout = hout)
+    subprocess.check_call(["bgzip", "-f", "-c", args.output_file + ".merged"], stdout = hout)
     hout.close()
 
-    if s_ret != 0:
-        logger.error("Error in compression merged intron retention file.")
-        sys.exit(1)
-
-
-    s_ret = subprocess.check_call(["tabix", "-p", "vcf", args.output_file])
-    if s_ret != 0:
-        logger.error("Error in indexing merged intron retention file.")
-        sys.exit(1)
+    subprocess.check_call(["tabix", "-p", "vcf", args.output_file])
 
     subprocess.check_call(["rm", "-f", args.output_file + ".unsorted"])
     subprocess.check_call(["rm", "-f", args.output_file + ".sorted"])
@@ -282,17 +243,11 @@ def associate_main(args):
             mutation.remove_vcf_header(args.mutation_file, args.output_file + ".tmp.mutation.unsorted.vcf")
 
         hout = open(args.output_file + ".tmp.mutation.sorted.vcf", 'w')
-        s_ret = subprocess.check_call(["sort", "-f", "-k1,1", "-k2,2n", args.output_file + ".tmp.mutation.unsorted.vcf"], stdout = hout)
+        subprocess.check_call(["sort", "-f", "-k1,1", "-k2,2n", args.output_file + ".tmp.mutation.unsorted.vcf"], stdout = hout)
         hout.close()
-
-        if s_ret != 0:
-            logger.error("Error in sorting vcf file.")
-            sys.exit(1)
 
         mutation.vcf2bed(args.output_file + ".tmp.mutation.sorted.vcf", args.output_file + ".tmp.mutation.sorted.vcf.bed")
 
-        # mutation.anno2bed(args.mutation_file, args.output_file + ".mutation_list.bed")
-       
         hout = open(args.output_file + ".mutation_list.associate.bed", 'w')
         subprocess.check_call(["bedtools", "intersect", "-a", args.output_file + ".tmp.mutation.sorted.vcf.bed",
                          "-b", args.output_file + ".target_list.bed", "-wa", "-wb"], stdout = hout)
@@ -319,12 +274,8 @@ def associate_main(args):
         mutation.genosv2bed(args.mutation_file, args.output_file + ".tmp.unsorted.bedpe")
 
         hout = open(args.output_file + ".tmp.bedpe", 'w')
-        s_ret = subprocess.check_call(["sort", "-k1,1", "-k2,2n", "-k3,3n", "-k4,4", "-k5,5n", "-k6,6n", args.output_file + ".tmp.unsorted.bedpe"], stdout = hout)
+        subprocess.check_call(["sort", "-k1,1", "-k2,2n", "-k3,3n", "-k4,4", "-k5,5n", "-k6,6n", args.output_file + ".tmp.unsorted.bedpe"], stdout = hout)
         hout.close()
-
-        if s_ret != 0:
-            logger.error("Error in sorting bedpe file.")
-            sys.exit(1)
 
         hout = open(args.output_file + ".sv_list.associate.bed", 'w')
         subprocess.check_call(["bedtools", "intersect", "-a", args.output_file + ".tmp.bedpe",

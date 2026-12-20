@@ -1,8 +1,6 @@
 #! /usr/bin/env python
 
-from __future__ import print_function
-import sys, gzip, subprocess
-import pysam
+import gzip, subprocess
 
 from . import my_seq
 
@@ -101,7 +99,6 @@ def anno2bed(mutation_file, output_file):
 def genosv2bed(input_file, output_file):
 
     hout = open(output_file, 'w')
-    num = 1
     with open(input_file, 'r') as hin:
         for line in hin:
             F = line.rstrip('\n').split('\t')

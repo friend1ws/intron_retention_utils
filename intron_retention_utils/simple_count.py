@@ -1,7 +1,6 @@
 #! /usr/bin/env python
 
-from __future__ import print_function
-import re, gzip
+import gzip
 import pysam
 
 def filterImproper(input_bam, output_bam, keep_improper_pair):
@@ -35,21 +34,25 @@ def filterImproper(input_bam, output_bam, keep_improper_pair):
 
 
 
-def summarize_edge(edge_bed, edge_broaden_bed, output_file, margin, mapq_thres):
+def broaden_edge(input_file, output_file, margin):
+
+    hout = open(output_file, 'w')
+    with gzip.open(input_file, 'rt') as hin:
+        for line in hin:
+            F = line.rstrip('\n').split('\t')
+
+            if (F[4] == "donor" and F[5] == '+') or (F[4] == "acceptor" and F[5] == '-'):
+                print(F[0] + '\t' + str(int(F[1]) - margin + 1) + '\t' + str(int(F[2]) + margin) + '\t' + '\t'.join(F[3:]), file = hout)
+            else:
+                print(F[0] + '\t' + str(int(F[1]) - margin) + '\t' + str(int(F[2]) + margin - 1) + '\t' + '\t'.join(F[3:]), file = hout)
+
+    hout.close()
+
+
+def summarize_edge(edge_broaden_bed, output_file, margin, mapq_thres):
 
     edge2count = {}
     edge_broaden2count = {}
-
-    """
-    with open(edge_bed, 'r') as hin:
-        for line in hin:
-            F = line.rstrip('\n').split('\t')
-            if int(F[4]) < mapq_thres: continue 
-            if F[len(F) - 1] != "1": continue
-            key = F[12] + '\t' + '\t'.join(F[14:(len(F) - 1)])
-            if key not in edge2count: edge2count[key] = 0
-            edge2count[key] = edge2count[key] + 1
-    """
 
     with open(edge_broaden_bed, 'r') as hin:
         for line in hin:
